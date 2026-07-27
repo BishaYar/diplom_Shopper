@@ -11,20 +11,27 @@ import org.springframework.web.bind.annotation.*;
 import ru.skypro.homework.dto.Comment;
 import ru.skypro.homework.dto.CommentCreateUpdate;
 import ru.skypro.homework.dto.Comments;
+import ru.skypro.homework.service.CommentService;
 
 @RestController
 @RequestMapping("/ads/{id}/comments")
 @Tag(name = "Комментарии", description = "Управление комментариями к объявлениям")
 public class CommentController {
 
-     @Operation(summary = "Получение комментариев объявления", description = "Возвращает список комментариев к объявлению")
+    private final CommentService commentService;
+
+    public CommentController(CommentService commentService) {
+        this.commentService = commentService;
+    }
+
+    @Operation(summary = "Получение комментариев объявления", description = "Возвращает список комментариев к объявлению")
     @ApiResponse(responseCode = "200", description = "OK",
             content = @Content(schema = @Schema(implementation = Comments.class)))
     @ApiResponse(responseCode = "401", description = "Unauthorized")
     @ApiResponse(responseCode = "404", description = "Not found")
     @GetMapping
     public ResponseEntity<Comments> getComments(@PathVariable Integer id) {
-        return (ResponseEntity<Comments>) ResponseEntity.ok();
+        return ResponseEntity.ok(commentService.getComments(id));
     }
 
     @Operation(summary = "Добавление комментария к объявлению", description = "Создает новый комментарий")
@@ -37,7 +44,7 @@ public class CommentController {
             @PathVariable Integer id,
             @RequestBody CommentCreateUpdate comment,
             Authentication authentication) {
-        return (ResponseEntity<Comment>) ResponseEntity.ok();
+        return ResponseEntity.ok(commentService.addComment(id, comment, authentication.getName()));
     }
 
     @Operation(summary = "Удаление комментария", description = "Удаляет комментарий по id")
@@ -50,6 +57,7 @@ public class CommentController {
             @PathVariable Integer id,
             @PathVariable Integer commentId,
             Authentication authentication) {
+        commentService.deleteComment(id, commentId, authentication.getName());
         return ResponseEntity.noContent().build();
     }
 
@@ -65,6 +73,6 @@ public class CommentController {
             @PathVariable Integer commentId,
             @RequestBody CommentCreateUpdate comment,
             Authentication authentication) {
-        return (ResponseEntity<Comment>) ResponseEntity.ok();
+        return ResponseEntity.ok(commentService.updateComment(id, commentId, comment, authentication.getName()));
     }
 }

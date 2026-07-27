@@ -13,6 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.NewPassword;
 import ru.skypro.homework.dto.User;
 import ru.skypro.homework.dto.UserUpdate;
+import ru.skypro.homework.service.UserService;
 
 
 import java.io.IOException;
@@ -23,13 +24,21 @@ import java.util.UUID;
 @Tag(name = "Пользователи", description = "Управление пользователями")
 public class UserController {
 
-  @Operation(summary = "Обновление пароля", description = "Обновляет пароль авторизованного пользователя")
+    private final UserService userService;
+
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @Operation(summary = "Обновление пароля", description = "Обновляет пароль авторизованного пользователя")
     @ApiResponse(responseCode = "200", description = "OK")
     @ApiResponse(responseCode = "401", description = "Unauthorized")
     @ApiResponse(responseCode = "403", description = "Forbidden")
     @PostMapping("/set_password")
     public ResponseEntity<?> setPassword(@RequestBody NewPassword newPassword,
                                          Authentication authentication) {
+        userService.setPassword(authentication.getName(),
+                newPassword.getCurrentPassword(), newPassword.getNewPassword());
         return (ResponseEntity<?>) ResponseEntity.ok();
     }
 
@@ -39,7 +48,7 @@ public class UserController {
     @ApiResponse(responseCode = "401", description = "Unauthorized")
     @GetMapping("/me")
     public ResponseEntity<User> getUser(Authentication authentication) {
-        return (ResponseEntity<User>) ResponseEntity.ok();
+        return ResponseEntity.ok(userService.getUser(authentication.getName()));
     }
 
     @Operation(summary = "Обновление информации об авторизованном пользователе", description = "Обновляет данные текущего пользователя")
@@ -49,7 +58,8 @@ public class UserController {
     @PatchMapping("/me")
     public ResponseEntity<UserUpdate> updateUser(@RequestBody UserUpdate updateUser,
                                                  Authentication authentication) {
-           return (ResponseEntity<UserUpdate>) ResponseEntity.ok();
+           userService.updateUser(authentication.getName(), updateUser);
+           return ResponseEntity.ok(updateUser);
     }
 
     @Operation(summary = "Обновление аватара авторизованного пользователя", description = "Обновляет изображение профиля")

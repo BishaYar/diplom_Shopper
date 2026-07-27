@@ -14,6 +14,7 @@ import ru.skypro.homework.dto.Ad;
 import ru.skypro.homework.dto.AdCreateUpdate;
 import ru.skypro.homework.dto.AdExtended;
 import ru.skypro.homework.dto.Ads;
+import ru.skypro.homework.service.AdsService;
 
 import java.io.IOException;
 
@@ -21,13 +22,18 @@ import java.io.IOException;
 @RequestMapping("/ads")
 @Tag(name = "Объявления", description = "Управление объявлениями")
 public class AdsController {
+    private final AdsService adsService;
+
+    public AdsController(AdsService adsService) {
+        this.adsService = adsService;
+    }
 
     @Operation(summary = "Получение всех объявлений", description = "Возвращает список всех объявлений")
     @ApiResponse(responseCode = "200", description = "OK",
             content = @Content(schema = @Schema(implementation = Ads.class)))
     @GetMapping
     public ResponseEntity<Ads> getAllAds() {
-        return (ResponseEntity<Ads>) ResponseEntity.ok();//adsService.getAllAds());
+        return ResponseEntity.ok(adsService.getAllAds());
     }
 
     @Operation(summary = "Добавление объявления", description = "Создает новое объявление")
@@ -39,7 +45,9 @@ public class AdsController {
             @RequestPart("properties") AdCreateUpdate properties,
             @RequestPart("image") MultipartFile image,
             Authentication authentication) throws IOException {
-        return (ResponseEntity<Ad>) ResponseEntity.ok();//ResponseEntity.status(201).body(ad);
+        String imagePath = "empty";
+        Ad ad = adsService.addAd(properties, imagePath, authentication.getName());
+        return ResponseEntity.status(201).body(ad);
     }
 
     @Operation(summary = "Получение информации об объявлении", description = "Возвращает расширенную информацию об объявлении")
@@ -49,7 +57,7 @@ public class AdsController {
     @ApiResponse(responseCode = "404", description = "Not found")
     @GetMapping("/{id}")
     public ResponseEntity<AdExtended> getAds(@PathVariable Integer id) {
-        return (ResponseEntity<AdExtended>) ResponseEntity.ok();//(adsService.getAd(id));
+        return ResponseEntity.ok(adsService.getAd(id));
     }
 
     @Operation(summary = "Удаление объявления", description = "Удаляет объявление по id")
@@ -60,7 +68,8 @@ public class AdsController {
     @DeleteMapping("/{id}")
     public ResponseEntity<?> removeAd(@PathVariable Integer id,
                                       Authentication authentication) {
-         return ResponseEntity.noContent().build();
+        adsService.removeAd(id, authentication.getName());
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "Обновление информации об объявлении", description = "Обновляет данные объявления")
@@ -74,7 +83,7 @@ public class AdsController {
             @PathVariable Integer id,
             @RequestBody AdCreateUpdate updateAd,
             Authentication authentication) {
-        return (ResponseEntity<Ad>) ResponseEntity.ok();
+        return ResponseEntity.ok(adsService.updateAd(id, updateAd, authentication.getName()));
     }
 
     @Operation(summary = "Получение объявлений авторизованного пользователя", description = "Возвращает объявления текущего пользователя")
@@ -83,7 +92,7 @@ public class AdsController {
     @ApiResponse(responseCode = "401", description = "Unauthorized")
     @GetMapping("/me")
     public ResponseEntity<Ads> getAdsMe(Authentication authentication) {
-        return (ResponseEntity<Ads>) ResponseEntity.ok();
+        return ResponseEntity.ok(adsService.getAdsMe(authentication.getName()));
     }
 
     @Operation(summary = "Обновление картинки объявления", description = "Обновляет изображение объявления")
@@ -97,7 +106,7 @@ public class AdsController {
             @PathVariable Integer id,
             @RequestParam MultipartFile image,
             Authentication authentication) throws IOException {
-
-        return (ResponseEntity<Ad>) ResponseEntity.ok();
+        String imagePath = "empty";
+        return ResponseEntity.ok(adsService.updateImage(id, imagePath, authentication.getName()));
     }
 }
