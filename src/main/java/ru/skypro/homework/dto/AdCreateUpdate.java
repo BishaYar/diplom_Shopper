@@ -14,6 +14,8 @@ public class AdCreateUpdate {
     @Schema(description = "описание объявления", minLength = 8, maxLength = 64)
     private String description;
 
+    public AdCreateUpdate() {}
+
     public String getTitle() {
         return title;
     }

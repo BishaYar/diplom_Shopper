@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -17,6 +18,8 @@ import ru.skypro.homework.service.UserService;
 
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.UUID;
 
 @RestController
@@ -25,6 +28,9 @@ import java.util.UUID;
 public class UserController {
 
     private final UserService userService;
+
+    @Value("${upload.path:uploads}")
+    private String uploadPath;
 
     public UserController(UserService userService) {
         this.userService = userService;
@@ -39,7 +45,7 @@ public class UserController {
                                          Authentication authentication) {
         userService.setPassword(authentication.getName(),
                 newPassword.getCurrentPassword(), newPassword.getNewPassword());
-        return (ResponseEntity<?>) ResponseEntity.ok();
+        return ResponseEntity.ok().build();
     }
 
     @Operation(summary = "Получение информации об авторизованном пользователе", description = "Возвращает данные текущего пользователя")
@@ -58,8 +64,8 @@ public class UserController {
     @PatchMapping("/me")
     public ResponseEntity<UserUpdate> updateUser(@RequestBody UserUpdate updateUser,
                                                  Authentication authentication) {
-           userService.updateUser(authentication.getName(), updateUser);
-           return ResponseEntity.ok(updateUser);
+        userService.updateUser(authentication.getName(), updateUser);
+        return ResponseEntity.ok(updateUser);
     }
 
     @Operation(summary = "Обновление аватара авторизованного пользователя", description = "Обновляет изображение профиля")
@@ -72,6 +78,12 @@ public class UserController {
         validateImage(image);
 
         // Удаление старого аватара
+        User currentUser = userService.getUser(authentication.getName());
+        if (currentUser.getImage() != null) {
+            Path oldPath = Path.of(uploadPath, currentUser.getImage().replaceFirst("^/images/", ""));
+            Files.deleteIfExists(oldPath);
+        }
+
         String originalFilename = image.getOriginalFilename();
         String extension = "";
         int dotIndex = originalFilename != null ? originalFilename.lastIndexOf('.') : -1;
@@ -80,7 +92,12 @@ public class UserController {
         }
         String uniqueFilename = UUID.randomUUID() + extension;
 
-        return (ResponseEntity<User>) ResponseEntity.ok();
+        Path dirPath = Path.of(uploadPath, "users");
+        Files.createDirectories(dirPath);
+        Path filePath = dirPath.resolve(uniqueFilename);
+        Files.copy(image.getInputStream(), filePath);
+        String imagePath = "/images/users/" + uniqueFilename;
+        return ResponseEntity.ok(userService.updateUserImage(authentication.getName(), imagePath));
     }
 
     private void validateImage(MultipartFile file) {
