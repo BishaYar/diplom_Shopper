@@ -2,7 +2,7 @@
 
 -- changeset yar:2
 CREATE TABLE public.users (
-  id BIGINT NOT NULL,
+  id BIGSERIAL,
   email VARCHAR(255) NOT NULL,
   password VARCHAR(255) NOT NULL,
   first_name VARCHAR(255) NOT NULL,
