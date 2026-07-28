@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public class Ad {
 
     @Schema(description = "id автора объявления")
-    private Integer author;
+    private Long author;
 
     @Schema(description = "ссылка на картинку объявления")
     private String image;
@@ -20,11 +20,11 @@ public class Ad {
     @Schema(description = "заголовок объявления")
     private String title;
 
-    public Integer getAuthor() {
+    public Long getAuthor() {
         return author;
     }
 
-    public void setAuthor(Integer author) {
+    public void setAuthor(Long author) {
         this.author = author;
     }
 

@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public class Comment {
 
     @Schema(description = "id автора комментария")
-    private Integer author;
+    private Long author;
 
     @Schema(description = "ссылка на аватар автора комментария")
     private String authorImage;
@@ -23,11 +23,11 @@ public class Comment {
     @Schema(description = "текст комментария")
     private String text;
 
-    public Integer getAuthor() {
+    public Long getAuthor() {
         return author;
     }
 
-    public void setAuthor(Integer author) {
+    public void setAuthor(Long author) {
         this.author = author;
     }
 

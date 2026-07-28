@@ -1,6 +1,6 @@
 ﻿-- liquibase formatted sql
 
--- changeset yar:1
+-- changeset yar:2
 CREATE TABLE public.users (
   id BIGINT NOT NULL,
   email VARCHAR(255) NOT NULL,
@@ -66,7 +66,7 @@ IS 'картинка';
 COMMENT ON COLUMN public.ads.author_id
 IS 'id автора объявления';
 
-CREATE TABLE public.comment (
+CREATE TABLE public.comments (
   id BIGINT NOT NULL,
   text VARCHAR(1000) NOT NULL,
   created_at BIGINT NOT NULL,
@@ -75,18 +75,23 @@ CREATE TABLE public.comment (
 )
 WITH (oids = false);
 
-COMMENT ON COLUMN public.comment.id
+COMMENT ON COLUMN public.comments.id
 IS 'идентификатор';
 
-COMMENT ON COLUMN public.comment.text
+COMMENT ON COLUMN public.comments.text
 IS 'комментарий';
 
-COMMENT ON COLUMN public.comment.created_at
+COMMENT ON COLUMN public.comments.created_at
 IS 'дата и время создания';
 
-COMMENT ON COLUMN public.comment.ad_id
+COMMENT ON COLUMN public.comments.ad_id
 IS 'id автора комментария';
 
-COMMENT ON COLUMN public.comment.author_id
+COMMENT ON COLUMN public.comments.author_id
 IS 'id автора комментария';
+
+ALTER TABLE ads ADD CONSTRAINT fk_ads_author FOREIGN KEY (author_id) REFERENCES users(id);
+ALTER TABLE comments ADD CONSTRAINT fk_comments_ad FOREIGN KEY (ad_id) REFERENCES ads(id);
+ALTER TABLE comments ADD CONSTRAINT fk_comments_author FOREIGN KEY (author_id) REFERENCES users(id);
+
 

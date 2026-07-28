@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public class User {
 
     @Schema(description = "id пользователя")
-    private Integer id;
+    private Long id;
 
     @Schema(description = "логин пользователя")
     private String email;
@@ -26,11 +26,11 @@ public class User {
     @Schema(description = "ссылка на аватар пользователя")
     private String image;
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
